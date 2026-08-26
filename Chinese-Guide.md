@@ -57,6 +57,8 @@ codex-switch import ~/auth-backups
 
 - `use` 只切换 ChatGPT 的 `$CODEX_HOME/auth.json`；**不能**用于自定义提供方。
 - 已在跑的 Codex 进程不会自动换号，需重启 Codex，或用 `launch` 开新进程。
+- Codex 参数写在 `--` 后面：`codex-switch launch work -- exec --json "…"`。`exec` / `resume` 等 Codex 子命令也可以直接跟在 `launch` 后面，不必再写 `--`。`--` 两侧的参数都会保留。prompt 看起来像别名时仍须 `--`。
+- 当前 Codex 没有 `--full-auto`；用 `-a never`、`--sandbox` 或 `--dangerously-bypass-approvals-and-sandbox`。
 - 池子耗尽时，交互式 `use` / `launch` 可提示消耗重置卡；脚本须显式加 `--consume-card`。
 
 数据默认在 `~/.codex-switch`（可用 `CODEX_SWITCH_HOME` 迁移）；活号在 `~/.codex/auth.json`（可用 `CODEX_HOME` 迁移）。
@@ -80,10 +82,11 @@ codex-switch provider show openrouter
 codex-switch provider rename openrouter orouter
 codex-switch provider remove openrouter    # 非交互须加 --yes
 
-# 启动（不写 ~/.codex；--model 须是已保存的模型 id）
+# 启动（不写 ~/.codex；`--model` 在 `--` 前须是已保存的模型 id）
 codex-switch launch openrouter
 codex-switch launch openrouter --model deepseek/deepseek-r1-0528
-codex-switch launch openrouter -- --full-auto
+codex-switch launch openrouter -- exec --json "review this"
+codex-switch launch openrouter -- -s workspace-write -a never
 ```
 
 密钥约定：
@@ -147,9 +150,9 @@ codex-switch launch openrouter -- --full-auto
 
 新增与编辑共用一张表单：
 
-- **新增**：打开后直接输入 Alias；`Enter` 提交当前字段并进入下一项。
+- **新增**：打开后直接输入 Alias；`Enter` 提交当前字段并进入下一项（Alias → URL → Key → Models；env key / wire API / extra `-c` 保持默认）。
 - **编辑**：从 Base URL 的导航态开始（避免 `s` 被当成输入字符）；`Enter` 进入当前格编辑。
-- `Tab` 在 Alias、Base URL、API Key、Models 四栏之间切换；在 Models 内用 `j` / `k` 移动。
+- `Tab` 走遍每一栏，包括 Env key、Wire API、Extra `-c`；在 Models 内用 `j` / `k` 移动。 Extra `-c` 是 `KEY=VALUE`，值里的逗号会保留。
 - 模型列表最后一行是 **`+ add model`**：`Enter` 或 `+` / `=` / `a` 添加模型并输入 id。
 - `←` / `→` 切换该模型的 reasoning；`w` 开关 `web_search`；`*` 标为默认模型。
 - `d` / `-` / `Delete` 删除模型前会弹出确认（`y` 删除，`n` 或 `Esc` 取消且**不关闭整张表单**）。至少保留一个模型，**最后一条不能删**。
@@ -157,7 +160,7 @@ codex-switch launch openrouter -- --full-auto
 - `s` 保存；`Esc` 取消整张表单。
 - 改名在列表按 `n`，表单里没有第二个「显示名」字段。
 
-启动选择器（Providers 上 `Enter` / `o`）：`←` / `→` 只改**本次会话**的 reasoning，不写回配置文件。
+启动选择器（Providers 上 `Enter` / `o`）：`←` / `→` 只改**本次会话**的 reasoning，不写回配置文件。`Tab` 编辑本次额外的 Codex argv（空白拆分）。
 
 Codex 在前台运行；退出后回到 TUI。
 
@@ -165,7 +168,7 @@ Codex 在前台运行；退出后回到 TUI。
 
 开发版属于滚动 prerelease 通道。安装、验证、回退和问题反馈步骤见 [Testing development releases](Development-Releases)，其中附有中文摘要。
 
-当前滚动开发版示例：`codex-switch self-update --dev`，版本号形如 `20260826.2.0-dev`。
+当前滚动开发版示例：`codex-switch self-update --dev`，版本号形如 `20260826.3.0-dev`。
 
 ## 常用入口（英文正文）
 
