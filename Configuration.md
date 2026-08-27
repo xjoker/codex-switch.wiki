@@ -31,6 +31,8 @@ Accounts are added by logging in with `codex-switch login` or by importing an ex
 | `$CODEX_HOME/auth.json` | Live authentication read by Codex. |
 | `$CODEX_SWITCH_HOME/profiles/<alias>/auth.json` | Saved profile authentication. |
 | `$CODEX_SWITCH_HOME/providers/<alias>/provider.toml` | Custom API provider definition and key (directory `0700`, file `0600`). |
+| `$CODEX_SWITCH_HOME/providers/<alias>/models.json` | Generated Codex model catalog passed at launch (`/model` list plus metadata). |
+| `$CODEX_SWITCH_HOME/providers/<alias>/codex-home/` | Isolated Codex runtime for a custom provider launch. |
 | `$CODEX_SWITCH_HOME/deleted-profiles/` | Recoverable deleted profiles. |
 | `$CODEX_SWITCH_HOME/current` | Current alias marker. |
 | `$CODEX_SWITCH_HOME/cache.json` | Per-profile usage cache. |
@@ -101,6 +103,8 @@ The legacy `[use] mode` and `[use] min_remaining` keys are ignored and produce a
 |---|---|
 | `CODEX_HOME` | Codex's own home; `auth.json` and Codex's `config.toml` live here (default `~/.codex`). Paths containing `..` are rejected. |
 | `CODEX_SWITCH_HOME` | Relocates codex-switch state (default `~/.codex-switch`); an empty value is ignored. |
+| `CODEX_SWITCH_METADATA_FALLBACK` | Catalog metadata fallback after the provider `GET /models` call: HTTP(S) URL, JSON file path, or `none`. Default is the public OpenRouter models list. Per-provider `--metadata-fallback` wins when set. |
+| `CODEX_SWITCH_OPENROUTER_MODELS_URL` | Older alias for the same fallback URL when `CODEX_SWITCH_METADATA_FALLBACK` is unset. |
 | `CS_PROXY` | Proxy URL; same as `--proxy`. |
 | `CS_COLOR` | Color mode; same as `--color`. |
 | `NO_COLOR` | Disables color on CLI output regardless of other settings. The TUI still paints its designed palette. |
