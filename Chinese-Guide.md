@@ -107,7 +107,7 @@ codex-switch launch openrouter -- -s workspace-write -a never
 
 ## TUI 操作说明
 
-运行 `codex-switch tui`。两页：**Accounts**（ChatGPT 额度与选号）与 **Providers**（自定义提供方）。`Tab` / `Shift+Tab` 切换；`h` 帮助；`q` 退出。TUI 内按 `h` 看到的快捷键表与代码同源，以当前版本为准。
+运行 `codex-switch tui`。三页：**Accounts**（ChatGPT 额度与选号）、**Providers**（自定义提供方）与 **Settings**（编辑 `config.toml`）。`Tab` / `Shift+Tab` 循环切换；`h` 帮助；`q` 退出。TUI 内按 `h` 看到的快捷键表与代码同源，以当前版本为准。
 
 设置 `NO_COLOR` 时，**CLI** 仍遵守无颜色；**TUI** 仍使用设计好的深色配色，避免浅色终端把按键提示洗成黑字。
 
@@ -140,11 +140,15 @@ codex-switch launch openrouter -- -s workspace-write -a never
 | `e` | 编辑选中提供方 |
 | `n` | 改名 |
 | `d` | 删除（需确认） |
-| `Tab` | 回到 Accounts |
+| `Tab` | 下一页（Settings） |
 
 **`l` 在 Providers 页不是启动**；启动用 `o` 或 `Enter`。`l` 只在 Accounts 页表示重新登录。
 
 列表不显示完整密钥。
+
+### Settings 页
+
+编辑 `$CODEX_SWITCH_HOME/config.toml`（含 `daemon.auto_warmup`、`warmup_times`、`timezone`）。`j` / `k` 移动字段，`Enter` 编辑或开关，`s` 保存。Accounts 页的 `s` 仍是排序。TUI 的 `W` 只是本次会话开关，不写 `auto_warmup`。`timezone` 留空则用系统时区，也可填 IANA 名称（如 `Asia/Shanghai`）。`warmup_times` 最多 10 个，可一次粘贴多个 `HH:MM`（逗号或空格分隔）；间隔不限制。加完仍停在新增行。保存会重写整个配置文件，不保留注释。未保存的修改切走 Tab 仍会保留；正在编辑字段时 `Tab` 不会切页，`Esc` 取消当前编辑。守护进程的轮询/Token/缓存间隔需重启后生效；`warmup_times` 与 `timezone` 约每分钟重读一次。详情以英文 [Configuration](Configuration) 为准。
 
 ### 提供方表单（新增 / 编辑）
 
@@ -168,7 +172,7 @@ Codex 在前台运行；退出后回到 TUI。
 
 开发版属于滚动 prerelease 通道。安装、验证、回退和问题反馈步骤见 [Testing development releases](Development-Releases)，其中附有中文摘要。
 
-当前滚动开发版示例：`codex-switch self-update --dev`，版本号形如 `20260826.3.0-dev`。
+当前滚动开发版示例：`codex-switch self-update --dev`，版本号形如 `20260827.1.0-dev`。
 
 ## 常用入口（英文正文）
 

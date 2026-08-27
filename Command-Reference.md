@@ -72,7 +72,7 @@ See [Custom API providers](Providers) for OpenRouter, DeepSeek-via-gateway, stor
 
 ## TUI shortcuts
 
-Two tabs: **Accounts** and **Providers**. `Tab` / `Shift+Tab` switches between them. `q` and `h` are global.
+Three tabs: **Accounts**, **Providers**, and **Settings**. `Tab` / `Shift+Tab` cycles them. `q` and `h` are global.
 
 ### Accounts tab
 
@@ -112,11 +112,28 @@ Two tabs: **Accounts** and **Providers**. `Tab` / `Shift+Tab` switches between t
 | `e` | Edit the selected provider |
 | `n` | Rename the selected provider |
 | `d` | Remove the selected provider (confirmation required) |
-| `Tab` | Switch to Accounts |
+| `Tab` | Next tab (Settings) |
 | `h` | Show help |
 | `q` | Quit |
 
 The Providers table never renders the stored key. `Enter` or `o` picks a saved model (and optionally changes reasoning or extra Codex argv for this session) then launches, or run `codex-switch launch <alias>` from the shell. `e` opens the edit form (including env key, wire API, and extra `-c`). `l` is re-login on the Accounts tab, not launch.
+
+### Settings tab
+
+Edits `$CODEX_SWITCH_HOME/config.toml`. Saving rewrites the file (comments and unknown keys are not kept). Daemon poll/token/cache intervals need a restart; `auto_warmup`, `warmup_times`, and `timezone` are re-read about once a minute.
+
+| Key | Action |
+|---|---|
+| `j` / `k` or `↑` / `↓` | Move field (`j`/`k` inside `warmup_times` move among slots) |
+| `Enter` / `Space` | Edit the focused value, or toggle a boolean |
+| `←` / `→` | Cycle `log_level` or booleans |
+| `+` / `a` | Add warmup slots (at most 10). One `HH:MM`, or paste `08:00, 13:10, 18:20`. After add, focus stays on `+ add time`. |
+| `d` / `-` | Remove the selected warmup slot |
+| `s` | Save `config.toml` |
+| `Esc` | Cancel the current field edit (does not discard other unsaved fields) |
+| `Tab` | Next tab (Accounts). Ignored while a field is being edited. Unsaved edits are kept. |
+| `h` | Show help |
+| `q` | Quit |
 
 Destructive or consumptive actions always require confirmation.
 
