@@ -75,6 +75,8 @@ Older single-`model` files still load: the model becomes the only `[[models]]` e
 
 ## Launch Codex with a provider
 
+Providers use the saved API key through the generated `env_key`. Overrides adding `model_providers.<id>.auth`, including `auth.command`, conflict with this authentication mode and are rejected when saving, loading or launching. `provider add` checks this before reading a key or fetching models. Overrides for an unrelated provider are not treated as the active provider's authentication.
+
 Name the provider alias. Auto-select (`launch` with no alias) stays ChatGPT-only.
 
 ```bash
@@ -174,11 +176,15 @@ On the Providers tab:
 | `h` | Help |
 | `q` | Quit |
 
-Add and edit use the same form. Add starts typing the alias immediately; Enter commits a field and continues Alias → Base URL → API key → Models (env key, wire API, and extra `-c` stay on their defaults). Tab visits every field, including those three. `j`/`k` move inside the model list. Alias through Extra `-c` and the help line stay pinned; only the model rows scroll, and the viewport follows the cursor (the heading shows `n/N` when the list is taller than the form). The last row is `+ add model` — Enter (or `+` / `=` / `a`) adds a model and starts typing its id; `f` GETs `{base_url}/models` and replaces the list with chat slugs (embedding/reranker omitted). Catalogs larger than 48 open a picker: `/` filters, `space` toggles, Enter applies, Esc cancels. If a model id is being edited, Esc first. `d` / `-` / Delete ask for confirmation (`y` removes, `n` / Esc keeps it). A provider must keep at least one model, so the last model cannot be removed. `←` / `→` cycle reasoning, `w` toggles web_search, `*` marks the default, `s` saves, Esc cancels. Edit starts on Base URL in navigation mode (Enter edits the focused cell). The API key is masked. On edit, an empty key keeps the stored one. Alias is the only name; rename is `n` on the list, not a second field. Extra `-c` overrides are `KEY=VALUE` items; commas inside a value are kept.
+Add and edit use the same form. Add starts typing the alias immediately; Enter commits a field and continues Alias → Base URL → API key → Models (env key, wire API, and extra `-c` stay on their defaults). Tab visits every field, including those three. `j`/`k` move inside the model list. Alias through Extra `-c` and the help line stay pinned; only the model rows scroll, and the viewport follows the cursor (the heading shows `n/N` when the list is taller than the form). The last row is `+ add model` — Enter (or `+` / `=` / `a`) adds a model and starts typing its id; `f` GETs `{base_url}/models` and replaces the list with chat slugs (embedding/reranker omitted). Catalogs larger than 48 open a picker: `/` filters, `space` toggles, Enter applies, Esc cancels. If a model id is being edited, Esc first. `d` / `-` / Delete ask for confirmation (`y` removes, `n` / Esc keeps it). A provider must keep at least one model, so the last model cannot be removed. `←` / `→` cycle reasoning, `w` toggles web_search, `*` marks the default, `s` saves, Esc cancels. Edit starts on Base URL in navigation mode (Enter edits the focused cell). The API key is masked. On edit, an empty key keeps the stored one. Alias is the only name; rename is `n` on the list, not a second field. Extra `-c` accepts one raw `KEY=VALUE` or a JSON array of strings such as `["temperature=0","instructions=a, b=c"]`; commas are never used to split overrides. Edit preloads this field as a JSON array so every saved value is preserved exactly.
 
 The stored key is never rendered in the table. `o` launches Codex on both tabs: Accounts starts the selected ChatGPT profile immediately; Providers opens a picker for a saved model, optional extra Codex argv (Tab), and a one-shot reasoning override, then Enter (or `o`) starts Codex. On the Providers list, Enter also opens that picker; `e` edits (including env key, wire API, and extra `-c` overrides). `←`/`→` in the picker change reasoning for this session only (the saved profile is unchanged). `l` is re-login on Accounts, never launch. Codex runs in the foreground; the TUI resumes when it exits.
 
 ## Storage and security
+
+The TUI launch picker's extra argv field accepts quoted arguments such as `--cd "D:\My Work"` or a JSON string array such as `["--cd","D:\\My Work"]`. Backslashes in quoted text remain literal, including UNC prefixes and trailing directory separators; use the JSON array to express an argument containing quote characters. No shell expansion is performed. Invalid input stays in the picker with an error and does not launch Codex.
+
+If reading saved account or provider data fails, the TUI keeps the last loaded rows and displays a stale or incomplete-list warning until a successful reload. A damaged provider file retains its previously loaded row when available. Refresh actions that depend on a successful reload are skipped after a failure.
 
 | Location | Purpose |
 |---|---|

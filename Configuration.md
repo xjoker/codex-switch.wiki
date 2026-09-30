@@ -12,7 +12,11 @@ The live Codex credential store must be file-backed because switching replaces `
 cli_auth_credentials_store = "file"
 ```
 
-Explicit `keyring`, `auto`, and `ephemeral` modes are rejected. A managed configuration with `forced_login_method = "api"` is also incompatible with ChatGPT login profiles.
+Explicit `keyring`, `auto`, and `ephemeral` modes are rejected. ChatGPT operations also check effective authentication requirements from the user configuration, legacy managed defaults, system `requirements.toml`, and forced macOS MDM preferences. Requirements override ordinary defaults; a user setting cannot relax an administrator's store, login-method or workspace restriction. Windows system requirements are read from `%ProgramData%\OpenAI\Codex\requirements.toml`; Unix systems use `/etc/codex/requirements.toml`.
+
+ChatGPT file-login operations are refused when `OPENAI_FEDERATION_RULE_ID` or `OPENAI_IDENTITY_TOKEN_FILE` is present, including an empty value, because Codex selects workload identity federation ahead of stored OAuth credentials. codex-switch does not unset these variables or edit managed policy. API provider keys remain a separate launch path.
+
+A managed configuration with `forced_login_method = "api"`, an allowlist excluding ChatGPT, or no permitted ChatGPT workspace is incompatible with ChatGPT login profiles. Non-default `chatgpt_base_url` routing is not supported; relevant ChatGPT requests are refused before network access rather than sent to the default backend. Unreadable, oversized or invalid policy is reported explicitly.
 
 ### Why only the file store is supported
 
@@ -118,6 +122,8 @@ Do not commit credentials in configuration files.
 ## Logging
 
 Commands write best-effort diagnostic events to `$CODEX_SWITCH_HOME/logs/`, one file per calendar day, keeping 3 days and an approximately 10 MiB total target; concurrent processes can temporarily exceed that target. The TUI keeps `INFO` and above in its Logs tab and in its file log, while ordinary CLI stderr remains `ERROR` by default. `--debug` wins over `RUST_LOG`.
+
+Command failures are reported once: a human-readable error on stderr, or an error object on stdout with `--json`. The corresponding failure event stays in file logs and is excluded from CLI stderr even with `--debug` or `RUST_LOG`, so diagnostics do not duplicate the error message.
 
 ## Platform integration
 
